@@ -6,13 +6,13 @@ I compared TabPFN with convolutional networks, transfer learning and conventiona
 
 [In-context learning for small-sample soil mid-infrared spectroscopy: evaluating TabPFN across an integrated soil-acidity panel](https://eartharxiv.org/repository/view/15130/) · EarthArXiv preprint
 
-[PyTorch models](networks.py) · [Spectral preprocessing](spectra.py) · [Evaluation](evaluation.py)
+[PyTorch models](networks.py) · [Spectral preprocessing](spectra.py) · [Training](training.py) · [Benchmark](benchmark.py) · [Methods and settings](METHODS.md)
 
 ## How I trained and evaluated the models
 
 I trained SmallCNN and LargeCNN separately for each soil property, using the measured laboratory value as the target. I also tested whether pretraining on the Open Soil Spectral Library improved regional predictions. For TabPFN, I kept the pretrained weights fixed and supplied labelled soils from the training folds as examples for each prediction.
 
-**Data and models.** The regional training data and the models I trained on them are confidential. This repository shares the network architectures, preprocessing and evaluation code. The demo starts with random weights.
+**Data and models.** The regional training data and the models I trained on them are confidential. This repository shares the network architectures, preprocessing and evaluation code. The architecture demo starts with random weights. The training example uses simulated spectra and targets.
 
 ![SmallCNN and LargeCNN for single-property prediction](assets/networks.png)
 
@@ -33,6 +33,10 @@ The demo runs a synthetic absorption band through the same first derivative and 
 | 331 | 64 | 768 | 32 |
 | 1,651 | 64 | 4,096 | 32 |
 
+## Train the networks
+
+`python benchmark.py` trains both CNNs, pretrains a supervised source model and an autoencoder, then evaluates frozen and fine-tuned transfer. It uses a one-epoch budget to make the example quick. The [methods](METHODS.md) explain the study settings, PLSR, Cubist, TabPFN and the distinction between source and target soils.
+
 ## Predict one property at a time
 
 ![TabPFN context and held-out soil](assets/tabpfn.png)
@@ -47,7 +51,7 @@ from evaluation import predict_folds, tabpfn
 predictions = predict_folds(scans, wavenumbers, soil_ph, make_model=tabpfn)
 ```
 
-The optional `tabpfn` package requires separate access to its pretrained weights. The example uses fresh folds and the installed model defaults. The preprint reports results from the original study splits.
+The optional `tabpfn` package requires separate access to its pretrained weights. The example uses fresh folds and the installed model defaults. See [the model versions and comparison protocol](METHODS.md). The preprint reports results from the original study splits.
 
 <details>
 <summary>How the two transfer experiments differ</summary>
