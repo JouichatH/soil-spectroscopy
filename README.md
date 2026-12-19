@@ -4,7 +4,15 @@ How much can one mid-infrared scan tell us about a soil when there are only a fe
 
 I compared TabPFN with convolutional networks, transfer learning and conventional spectroscopy models across ten acidity-related properties. On the regional data, TabPFN led on nine properties and had a mean R² of 0.83.
 
-[Read the EarthArXiv preprint](https://eartharxiv.org/repository/view/15130/) · [PyTorch models](networks.py) · [Spectral preprocessing](spectra.py) · [Evaluation](evaluation.py)
+[In-context learning for small-sample soil mid-infrared spectroscopy: evaluating TabPFN across an integrated soil-acidity panel](https://eartharxiv.org/repository/view/15130/) · EarthArXiv preprint
+
+[PyTorch models](networks.py) · [Spectral preprocessing](spectra.py) · [Evaluation](evaluation.py)
+
+## How I trained and evaluated the models
+
+I trained SmallCNN and LargeCNN separately for each soil property, using the measured laboratory value as the target. I also tested whether pretraining on the Open Soil Spectral Library improved regional predictions. For TabPFN, I kept the pretrained weights fixed and supplied labelled soils from the training folds as examples for each prediction.
+
+**Data and models.** The regional training data and the models I trained on them are confidential. This repository shares the network architectures, preprocessing and evaluation code. The demo starts with random weights.
 
 ![SmallCNN and LargeCNN for single-property prediction](assets/networks.png)
 
@@ -18,7 +26,7 @@ python demo.py
 python -m unittest
 ```
 
-The demo runs a synthetic absorption band through the same first derivative and standard normal variate (SNV) transformations used for the spectra. PyTorch hooks print the output dimensions of each layer for both sampling grids. The networks have random initial weights. No data download or training is needed.
+The demo runs a synthetic absorption band through the same first derivative and standard normal variate (SNV) transformations used for the spectra. PyTorch hooks print the output dimensions of each layer for both sampling grids. No data download or training is needed.
 
 | Spectral positions | SmallCNN features | LargeCNN features | Autoencoder code |
 | ---: | ---: | ---: | ---: |
@@ -39,7 +47,7 @@ from evaluation import predict_folds, tabpfn
 predictions = predict_folds(scans, wavenumbers, soil_ph, make_model=tabpfn)
 ```
 
-The optional `tabpfn` package requires separate access to its pretrained weights. The example uses fresh folds and the installed model defaults. The reported results come from the preprint. The laboratory records, fitted models and original splits are excluded.
+The optional `tabpfn` package requires separate access to its pretrained weights. The example uses fresh folds and the installed model defaults. The preprint reports results from the original study splits.
 
 <details>
 <summary>How the two transfer experiments differ</summary>
